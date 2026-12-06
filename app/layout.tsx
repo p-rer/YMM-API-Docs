@@ -26,7 +26,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={"overflow-y-scroll"} suppressHydrationWarning>
+    <html lang="ja" className={"overflow-y-scroll"} suppressHydrationWarning>
+    <head>
+      <link rel="describedby" href="/llms.txt" />
+    </head>
     <body className={inter.className}>
     <NextTopLoader color="#4d54e3" />
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
