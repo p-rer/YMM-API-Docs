@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { ChevronRight, Menu, GithubIcon } from "lucide-react"
+import { ChevronRight, Menu, Github } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -39,9 +39,10 @@ interface TocItem {
 interface Props {
   title: string
   toc: TocItem[]
+  githubEditUrl: string | null
 }
 
-export function DocsLayoutClient({ title, toc }: Props) {
+export function DocsLayoutClient({ title, toc, githubEditUrl }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -178,10 +179,17 @@ export function DocsLayoutClient({ title, toc }: Props) {
         </div>
 
         <div className="flex items-center gap-2">
-          <a href="https://github.com/p-rer/YMM-API-Docs/tree/master/content" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
-            <GithubIcon className="h-5 w-5" />
-            <span className="sr-only">View documentation source on GitHub</span>
-          </a>
+          {githubEditUrl && (
+            <a
+              href={githubEditUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground"
+              aria-label="Edit documentation source on GitHub"
+            >
+              <Github className="h-5 w-5" aria-hidden="true" />
+            </a>
+          )}
           <ThemeToggle />
         </div>
 

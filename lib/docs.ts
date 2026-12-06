@@ -390,6 +390,7 @@ async function getDocBySlugUncached(slug: string, isHome = false) {
 
     return {
       slug,
+      sourcePath: path.relative(process.cwd(), fullPath).split(path.sep).join("/"),
       title,
       description,
       content: contentNode,

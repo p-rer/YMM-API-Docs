@@ -103,6 +103,7 @@ export default async function DocPage({ params }: Props) {
         <DocsLayout
           toc={Array.isArray(doc.toc) ? doc.toc : []}
           title={doc.title}
+          sourcePath={doc.sourcePath}
           lastUpdated={doc.lastUpdated}
           contributors={doc.contributors}
           breadcrumbs={doc.breadcrumbs}

@@ -12,7 +12,6 @@ type Target = {
   wrapper: HTMLElement
   language: string
   isCollapsed: boolean
-  lineCount: number
 }
 
 function normalizeLanguage(value: string) {
@@ -72,10 +71,12 @@ export function CodeCopyButtons() {
 
       const language = resolveLanguage(preElement)
       
-      // 行数を計算
+      // Normalize line endings and ignore the terminal newline when counting displayed lines.
       const code = preElement.querySelector("code")
-      const text = code?.textContent || preElement.textContent || ""
-      const lineCount = text.split('\n').length
+      const text = code?.textContent ?? preElement.textContent ?? ""
+      const lines = text.length === 0
+        ? []
+        : text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n")
 
       // 行番号を追加
       const linesContainer = document.createElement("div")
@@ -105,10 +106,9 @@ export function CodeCopyButtons() {
         user-select: none;
         overflow: hidden;
         pointer-events: none;
-        z-index: 10;
+        z-index: 0;
       `
       
-      const lines = text.split('\n')
       lines.forEach((_, i) => {
         const lineNum = document.createElement("div")
         lineNum.textContent = (i + 1).toString()
@@ -147,7 +147,7 @@ export function CodeCopyButtons() {
       setTimeout(setHeights, 0)
       setTimeout(setHeights, 100)
 
-      mapped.push({ id: `code-copy-${index}`, element: host, pre: preElement, wrapper, language, isCollapsed: false, lineCount })
+      mapped.push({ id: `code-copy-${index}`, element: host, pre: preElement, wrapper, language, isCollapsed: false })
     }
 
     setTargets(mapped)
