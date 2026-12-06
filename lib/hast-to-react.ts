@@ -13,7 +13,7 @@ const ALLOWED_TAGS = new Set([
   "details", "div", "dl", "dt", "em", "figcaption", "figure", "h1", "h2", "h3",
   "h4", "h5", "h6", "hr", "img", "li", "ol", "p", "pre", "section", "strong",
   "summary", "sup", "sub", "table", "tbody", "td", "th", "thead", "tr", "ul",
-  "span", "math", "maction", "maligngroup", "malignmark", "menclose", "merror",
+  "span", "svg", "path", "polyline", "math", "maction", "maligngroup", "malignmark", "menclose", "merror",
   "mfenced", "mfrac", "mglyph", "mi", "mlabeledtr", "mlongdiv", "mmultiscripts",
   "mn", "mo", "mover", "mpadded", "mphantom", "mprescripts", "mroot", "mrow",
   "ms", "mscarries", "mscarry", "msgroup", "msline", "mspace", "msqrt", "msrow",
@@ -27,11 +27,12 @@ const ALLOWED_PROPERTIES = new Set([
   "ariaHidden", "ariaInvalid", "ariaLabel", "ariaLabelledBy", "ariaLevel",
   "ariaLive", "ariaPressed", "ariaSelected", "ariaSort", "ariaValueMax",
   "ariaValueMin", "ariaValueNow", "ariaValueText", "className", "cite", "colSpan",
-  "depth", "display", "encoding", "fence", "form", "height", "href", "id",
+  "d", "depth", "display", "encoding", "fence", "fill", "form", "height", "href", "id",
   "largeOp", "lang", "linethickness", "lspace", "mathBackground", "mathColor",
-  "mathVariant", "maxsize", "minsize", "movableLimits", "name", "open", "rel",
-  "role", "rowSpan", "rspace", "scope", "separator", "src", "start", "stretchy",
-  "style", "summary", "symmetric", "tabIndex", "target", "title", "type", "value",
+  "mathVariant", "maxsize", "minsize", "movableLimits", "name", "open", "points", "rel",
+  "role", "rowSpan", "rspace", "scope", "separator", "src", "start", "stroke",
+  "strokeLinecap", "strokeLinejoin", "strokeWidth", "stretchy", "style", "summary",
+  "symmetric", "tabIndex", "target", "title", "type", "value", "viewBox",
   "width", "xmlns", "xmlnsXLink",
 ])
 
@@ -63,6 +64,10 @@ const PROPERTY_NAME_MAP: Record<string, string> = {
   mathColor: "mathcolor",
   mathVariant: "mathvariant",
   movableLimits: "movablelimits",
+  strokeLinecap: "stroke-linecap",
+  strokeLinejoin: "stroke-linejoin",
+  strokeWidth: "stroke-width",
+  viewBox: "viewBox",
   xmlnsXLink: "xmlns:xlink",
 }
 
