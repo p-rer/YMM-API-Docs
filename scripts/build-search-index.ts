@@ -12,11 +12,40 @@ export interface SearchIndexEntry {
   section: string
 }
 
+const CONTENT_DIRECTORY = path.join(process.cwd(), "content")
+const CONTENT_IMAGE_OUTPUT = path.join(process.cwd(), "public", "content-images")
+const CONTENT_IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"])
+
+function copyContentImages(relativeDirectory = ""): number {
+  let copied = 0
+  const sourcePath = path.join(CONTENT_DIRECTORY, relativeDirectory)
+
+  for (const entry of fs.readdirSync(sourcePath, { withFileTypes: true })) {
+    const relativePath = path.join(relativeDirectory, entry.name)
+
+    if (entry.isDirectory()) {
+      copied += copyContentImages(relativePath)
+      continue
+    }
+
+    if (!entry.isFile() || !CONTENT_IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+      continue
+    }
+
+    const destination = path.join(CONTENT_IMAGE_OUTPUT, relativePath)
+    fs.mkdirSync(path.dirname(destination), { recursive: true })
+    fs.copyFileSync(path.join(CONTENT_DIRECTORY, relativePath), destination)
+    copied += 1
+  }
+
+  return copied
+}
+
 function markdownToPlainText(markdown: string): string {
   return markdown
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\x60{3}[\s\S]*?\x60{3}/g, "")
+    .replace(/\x60([^\x60]+)\x60/g, "$1")
     .replace(/\[([^\]]+)]\([^)]+\)/g, "$1")
     .replace(/[*_~>]/g, "")
     .replace(/\s+/g, " ")
@@ -53,7 +82,9 @@ async function buildSearchIndex() {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true })
   fs.writeFileSync(outputPath, JSON.stringify(entries), "utf-8")
 
-  console.log(`Search index built: ${entries.length} entries → ${outputPath}`)
+  const copiedImages = copyContentImages()
+  console.log("Search index built: " + entries.length + " entries → " + outputPath)
+  console.log("Content images copied to public assets: " + copiedImages)
 }
 
 buildSearchIndex().catch((e) => {
