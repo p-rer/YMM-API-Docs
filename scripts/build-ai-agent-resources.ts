@@ -106,7 +106,7 @@ function build() {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "Entry point for AI agents and automated documentation readers.",
+    "Entry point for AI agents and automated documentation readers. The documentation language is Japanese; API identifiers and code retain their original spelling.",
     "",
     "## Usage",
     "",
@@ -125,7 +125,7 @@ function build() {
   for (const [section, entries] of groups) {
     lines.push(`## ${section}`, "")
     for (const entry of entries) {
-      lines.push(`- [${entry.title}](${SITE_URL}${entry.page}) — ${entry.summary}`)
+      lines.push(`- [${entry.title}](${SITE_URL}${entry.page}): ${entry.summary}`)
       lines.push(`  - Source: [${entry.format.toUpperCase()}](${SITE_URL}${entry.source})`)
     }
     lines.push("")
@@ -134,7 +134,17 @@ function build() {
   fs.writeFileSync(path.join(OUTPUT_DIRECTORY, "llms.txt"), lines.join("\n").trimEnd() + "\n", "utf8")
   fs.writeFileSync(path.join(OUTPUT_DIRECTORY, "ai-index.yaml"), dump({
     schemaVersion: 1,
-    site: { title: SITE_TITLE, description: SITE_DESCRIPTION, url: SITE_URL },
+    site: { title: SITE_TITLE, description: SITE_DESCRIPTION, url: SITE_URL, language: "ja" },
+    schema: {
+      documents: {
+        title: "Human-readable document title",
+        summary: "Short description of the document content",
+        section: "Top-level documentation section",
+        format: "Source format: markdown or yaml",
+        page: "Canonical rendered page URL path",
+        source: "Static raw source URL path",
+      },
+    },
     usage: "Fetch only relevant documents. Prefer source for exact Markdown/YAML and page for rendered documentation.",
     documents,
   }, { noRefs: true, lineWidth: 120 }), "utf8")
