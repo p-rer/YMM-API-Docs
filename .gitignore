@@ -22,6 +22,9 @@ yarn-error.log*
 # vercel
 .vercel
 /public/content-images/
+/public/ai-content/
+/public/llms.txt
+/public/ai-index.yaml
 
 # typescript
 *.tsbuildinfo

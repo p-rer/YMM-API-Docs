@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "concurrently \"tsx watch scripts/build-search-index.ts\" \"next dev\"",
-    "build": "tsx scripts/build-search-index.ts && next build",
+    "build": "tsx scripts/build-search-index.ts && tsx scripts/build-ai-agent-resources.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "test:all": "pnpm run --parallel \"/^test:.*/\"",
