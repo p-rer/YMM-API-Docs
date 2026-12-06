@@ -64,9 +64,6 @@ const PROPERTY_NAME_MAP: Record<string, string> = {
   mathColor: "mathcolor",
   mathVariant: "mathvariant",
   movableLimits: "movablelimits",
-  strokeLinecap: "stroke-linecap",
-  strokeLinejoin: "stroke-linejoin",
-  strokeWidth: "stroke-width",
   viewBox: "viewBox",
   xmlnsXLink: "xmlns:xlink",
 }
