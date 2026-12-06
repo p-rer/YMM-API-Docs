@@ -157,7 +157,7 @@
   .prose details > summary {
     position: sticky;
     top: 3.5rem;
-    z-index: 10;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
