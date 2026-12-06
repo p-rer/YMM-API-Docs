@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="ja" className={"overflow-y-scroll"} suppressHydrationWarning>
     <head>
-      <link rel="describedby" href="/llms.txt" />
+      <link rel="alternate" type="text/plain" href="/llms.txt" title="AI agent documentation index" />
     </head>
     <body className={inter.className}>
     <NextTopLoader color="#4d54e3" />
