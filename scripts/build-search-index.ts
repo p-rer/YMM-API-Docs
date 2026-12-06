@@ -16,16 +16,15 @@ const CONTENT_DIRECTORY = path.join(process.cwd(), "content")
 const CONTENT_IMAGE_OUTPUT = path.join(process.cwd(), "public", "content-images")
 const CONTENT_IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"])
 
-function copyContentImages(sourceDirectory: string, relativeDirectory = ""): number {
+function copyContentImages(relativeDirectory = ""): number {
   let copied = 0
-  const sourcePath = path.join(sourceDirectory, relativeDirectory)
-  const outputPath = path.join(CONTENT_IMAGE_OUTPUT, relativeDirectory)
+  const sourcePath = path.join(CONTENT_DIRECTORY, relativeDirectory)
 
   for (const entry of fs.readdirSync(sourcePath, { withFileTypes: true })) {
     const relativePath = path.join(relativeDirectory, entry.name)
 
     if (entry.isDirectory()) {
-      copied += copyContentImages(sourceDirectory, relativePath)
+      copied += copyContentImages(relativePath)
       continue
     }
 
@@ -44,12 +43,12 @@ function copyContentImages(sourceDirectory: string, relativeDirectory = ""): num
 
 function markdownToPlainText(markdown: string): string {
   return markdown
-    .replace(/^#{1,6}\\s+/gm, "")
-    .replace(/\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60/g, "")
-    .replace(/\\x60([^\\x60]+)\\x60/g, "$1")
-    .replace(/\\[([^\\]]+)]\\([^)]+\\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\x60{3}[\s\S]*?\x60{3}/g, "")
+    .replace(/\x60([^\x60]+)\x60/g, "$1")
+    .replace(/\[([^\]]+)]\([^)]+\)/g, "$1")
     .replace(/[*_~>]/g, "")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
 }
 
@@ -83,9 +82,9 @@ async function buildSearchIndex() {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true })
   fs.writeFileSync(outputPath, JSON.stringify(entries), "utf-8")
 
-  const copiedImages = copyContentImages(CONTENT_DIRECTORY)
-  console.log(`Search index built: ${entries.length} entries → ${outputPath}`)
-  console.log(`Content images copied to public assets: ${copiedImages}`)
+  const copiedImages = copyContentImages()
+  console.log("Search index built: " + entries.length + " entries → " + outputPath)
+  console.log("Content images copied to public assets: " + copiedImages)
 }
 
 buildSearchIndex().catch((e) => {
