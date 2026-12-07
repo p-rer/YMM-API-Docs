@@ -133,7 +133,7 @@ function parseStyle(value: unknown, tagName: string): Record<string, string> | u
   if (typeof value === "string") {
     // The alert plugin embeds an SVG data URI whose MIME metadata contains a
     // semicolon. Extract this one trusted declaration before splitting CSS.
-    const alertIcon = value.match(/--oct-icon\\s*:\\s*(url\\("data:image\\/svg\\+xml;utf8,[^"()<>]*"\\))/i)
+    const alertIcon = value.match(/--oct-icon\s*:\s*(url\("data:image\/svg\+xml;utf8,[^"()<>]*"\))/i)
     if (alertIcon) {
       entries.push(["--oct-icon", alertIcon[1]])
     }
@@ -173,7 +173,7 @@ function parseStyle(value: unknown, tagName: string): Record<string, string> | u
     const isShikiVariable = /^--shiki-[a-z\d_-]+$/i.test(normalizedProperty)
     const isAlertIcon = tagName === "span" &&
       normalizedProperty === "--oct-icon" &&
-      /^url\("data:image\/svg\+xml;utf8,[^"'()<>]*"\)$/i.test(cssValue)
+      /^url\("data:image\/svg\+xml;utf8,[^"()<>]*"\)$/i.test(cssValue)
 
     if (
       (!allowedProperties.has(normalizedProperty) && !isShikiVariable && !isAlertIcon) ||
