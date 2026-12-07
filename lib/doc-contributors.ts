@@ -92,10 +92,7 @@ function readGitIdentities(fullPath: string): Identity[] | null {
 }
 
 // ── GitHub API
-let apiDisabled = false
-
 async function githubApi<T>(pathAndQuery: string): Promise<T | null> {
-  if (apiDisabled) return null
   try {
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
@@ -107,13 +104,9 @@ async function githubApi<T>(pathAndQuery: string): Promise<T | null> {
       headers,
       signal: AbortSignal.timeout(8000),
     })
-    if (res.status === 401 || res.status === 403 || res.status === 429) {
-      apiDisabled = true
-      return null
-    }
+    if (res.status === 401 || res.status === 403 || res.status === 429) return null
     return res.ok ? ((await res.json()) as T) : null
   } catch {
-    apiDisabled = true
     return null
   }
 }
@@ -295,7 +288,7 @@ export async function resolveDocContributors(
   try {
     if (frontmatter.ignoreMetadata === true) return null
 
-    const authors = parseFrontmatterPeople(frontmatter.authors)
+    const authors = parseFrontmatterPeople(frontmatter.authors ?? frontmatter.author)
     const editors = parseFrontmatterPeople(frontmatter.editors)
     if (authors.length > 0 || editors.length > 0) {
       return { authors, editors, contributors: [] }
