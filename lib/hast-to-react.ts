@@ -63,7 +63,27 @@ const TAG_ATTRIBUTES: Record<string, Set<string>> = {
 
 const PROPERTY_NAME_MAP: Record<string, string> = {
   accentUnder: "accentunder",
+  ariaAtomic: "aria-atomic",
+  ariaBusy: "aria-busy",
+  ariaChecked: "aria-checked",
+  ariaControls: "aria-controls",
+  ariaCurrent: "aria-current",
+  ariaDescribedBy: "aria-describedby",
+  ariaDisabled: "aria-disabled",
+  ariaExpanded: "aria-expanded",
+  ariaHidden: "aria-hidden",
+  ariaInvalid: "aria-invalid",
   ariaLabel: "aria-label",
+  ariaLabelledBy: "aria-labelledby",
+  ariaLevel: "aria-level",
+  ariaLive: "aria-live",
+  ariaPressed: "aria-pressed",
+  ariaSelected: "aria-selected",
+  ariaSort: "aria-sort",
+  ariaValueMax: "aria-valuemax",
+  ariaValueMin: "aria-valuemin",
+  ariaValueNow: "aria-valuenow",
+  ariaValueText: "aria-valuetext",
   largeOp: "largeop",
   mathBackground: "mathbackground",
   mathColor: "mathcolor",
@@ -264,9 +284,18 @@ function toReactProperties(
       continue
     }
 
-    if (name === "width" || name === "height" || name === "start" || name === "colSpan" || name === "rowSpan") {
+    if (name === "width" || name === "height") {
+      if (typeof rawValue === "number" && Number.isFinite(rawValue) && rawValue >= 0 && rawValue <= 100000) {
+        result[attributeName] = rawValue
+      } else if (typeof rawValue === "string" && /^\\d+(?:\\.\\d+)?(?:px|em|rem|ex|%|pt)?$/.test(rawValue)) {
+        result[attributeName] = rawValue
+      }
+      continue
+    }
+
+    if (name === "start" || name === "colSpan" || name === "rowSpan") {
       const number = typeof rawValue === "number" ? rawValue : Number(rawValue)
-      if (Number.isFinite(number) && number >= 0 && number <= 100000) result[attributeName] = number
+      if (Number.isInteger(number) && number >= 0 && number <= 100000) result[attributeName] = number
       continue
     }
 
