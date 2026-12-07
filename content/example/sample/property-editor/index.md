@@ -8,7 +8,7 @@
 
 YMM4の標準コントロールは、プロパティに `Display` と編集コントロール属性を付けて指定します。
 
-[SampleParameterClass.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/SampleParameterClass.cs`)より引用
+[SampleParameterClass.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/SampleParameterClass.cs)より引用
 
 ```cs
 [Display(GroupName = "グループ名", Name = "アニメーション")]
@@ -33,7 +33,7 @@ public string File { get => file; set => Set(ref file, value); }
 
 独自UIを追加する場合、WPFコントロールだけでなく、そのコントロールを生成して対象プロパティへBindingする属性クラスも実装します。
 
-[IncreaseDecreaseButtonAttribute.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/IncreaseDecreaseButtonAttribute.cs`)より引用
+[IncreaseDecreaseButtonAttribute.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/IncreaseDecreaseButtonAttribute.cs)より引用
 
 ```cs
 internal class IncreaseDecreaseButtonAttribute : PropertyEditorAttribute2
@@ -64,7 +64,7 @@ internal class IncreaseDecreaseButtonAttribute : PropertyEditorAttribute2
 
 ### 3. IPropertyEditorControlで編集操作をUndo/Redoへ接続する
 
-[IncreaseDecreaseButton.xaml.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/IncreaseDecreaseButton.xaml.cs`)より引用
+[IncreaseDecreaseButton.xaml.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/IncreaseDecreaseButton.xaml.cs)より引用
 
 ```cs
 public class IncreaseDecreaseButton : UserControl, IPropertyEditorControl
@@ -92,7 +92,7 @@ public class IncreaseDecreaseButton : UserControl, IPropertyEditorControl
 
 リストエディタは `ImmutableList<SampleEntry>` を対象とし、複数選択・追加・削除・並べ替えを提供します。属性クラスは編集対象プロパティをコントロールへ渡し、コントロール側は各アイテムのリストを更新します。
 
-[SampleListEditor.xaml.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/SampleListEditor.xaml.cs`)より引用
+[SampleListEditor.xaml.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/SampleListEditor.xaml.cs)より引用
 
 ```cs
 void EditAll(Func<ImmutableList<SampleEntry>,
