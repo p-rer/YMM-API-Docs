@@ -1,26 +1,54 @@
 # 多言語化
 
-多言語化サンプルは、.NETのリソースファイル（`.resx`）と `ILocalizePlugin` を利用して、プラグインの表示文字列や編集項目をカルチャに応じて切り替える方法を示します。
+## ILocalizePluginとリソースファイルによるローカライズ
 
-## クラス構成
+このサンプルは、.NETのリソースファイル（`.resx`）を使ってプラグインの表示文字列を管理し、YMM4から通知されたカルチャに応じて参照先を切り替える構成です。
 
-| クラス・要素 | 役割 |
-| --- | --- |
-| `SampleLocalizePlugin` | `ILocalizePlugin` を実装し、YMM4から通知されたカルチャをリソースへ反映します。 |
-| `Resource` | `.resx` から生成されるリソースクラスです。翻訳文字列をプロパティとして参照します。 |
-| `SampleClass` | 属性の表示名・説明・単位にリソースを指定する例です。 |
+### 1. ILocalizePluginを実装する
 
-## カルチャの切り替え
+YMM4からカルチャを受け取り、生成されたリソースクラスへ設定します。
 
-YMM4は起動時などに `SetCulture` を呼び出します。サンプルでは受け取った `CultureInfo` を `Resource.Culture` に設定し、以降のリソース参照に反映します。プラグイン名も `Resource.PluginName` から取得するため、プラグインの表示名を含めて多言語化できます。
+[SampleLocalizePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleLocalizePlugin.cs`)より引用
 
-## 属性の文字列を多言語化する
+```cs
+public class SampleLocalizePlugin : ILocalizePlugin
+{
+    public string Name => Resource.PluginName;
 
-通常の文字列プロパティでは `Resource.Name` のようにリソースを参照します。`Display` や編集コントロール属性では、リソースキーを `nameof(Resource.SamplePropertyName)` の形式で指定し、`ResourceType = typeof(Resource)` を設定します。これにより、表示名・説明・単位などを同じ仕組みで切り替えられます。
+    public void SetCulture(CultureInfo cultureInfo)
+    {
+        Resource.Culture = cultureInfo;
+    }
+}
+```
 
-## 関連コード
+- `ILocalizePlugin` を実装すると、YMM4から `SetCulture` が呼び出されます。
+- `Resource.Culture` に受け取った `CultureInfo` を設定すると、以後のリソース参照でそのカルチャに対応した値が選択されます。
+- `Name` も `Resource.PluginName` を参照するため、プラグイン名自体をローカライズできます。
 
-- [SampleLocalizePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleLocalizePlugin.cs)
-- [SampleClass.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleClass.cs)
-- [Localizationディレクトリ](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/tree/master/YMM4SamplePlugin/Localization)
-- [上流README](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/README.md)
+### 2. 属性の表示名・説明・単位をリソース化する
+
+通常のプロパティだけでなく、YMM4の編集コントロール属性もリソースを参照できます。
+
+[SampleClass.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleClass.cs`)より引用
+
+```cs
+[Display(
+    Name = nameof(Resource.SamplePropertyName),
+    Description = nameof(Resource.SamplePropertyDescription),
+    ResourceType = typeof(Resource))]
+[TextBoxSlider("F0", nameof(Resource.SecUnit), -10, 10,
+    ResourceType = typeof(Resource))]
+[DefaultValue(0)]
+[Range(0, 100)]
+public double SampleProperty { get; set; }
+```
+
+- `Display` の `Name` と `Description` には、翻訳済み文字列そのものではなく、リソースクラスのプロパティ名を指定します。
+- `ResourceType` に `typeof(Resource)` を指定することで、属性側がどのリソース型を参照するかを認識します。
+- `TextBoxSlider` の単位も同様にリソース化できるため、数値の後ろに表示する「秒」などをカルチャごとに変更できます。
+- `nameof` を使うことで、リソースのプロパティ名を文字列として直接記述せず、名前変更時の追従性を確保しています。
+
+### 3. リソースファイルの役割
+
+`.resx` ファイルにはカルチャごとのキーと翻訳文字列を格納します。ビルド時に生成される `Resource` クラスがそれらをプロパティとして公開し、コード側は `Resource.PluginName` のように参照します。サンプルではリソースファイル自体が翻訳データの管理場所であり、`SampleLocalizePlugin` は現在使用するカルチャを選ぶ役割に限定されています。
