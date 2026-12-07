@@ -8,7 +8,7 @@
 
 音声波形の表示名と、パラメータークラスの生成を定義します。
 
-[SampleAudioSpectrumPlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumPlugin.cs`)より引用
+[SampleAudioSpectrumPlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumPlugin.cs)より引用
 
 ```cs
 public class SampleAudioSpectrumPlugin : IAudioSpectrumPlugin
@@ -32,7 +32,7 @@ public class SampleAudioSpectrumPlugin : IAudioSpectrumPlugin
 
 表示サイズをアニメーション可能なパラメーターとして定義し、描画ソースを生成します。
 
-[SampleAudioSpectrumParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumParameter.cs`)より引用
+[SampleAudioSpectrumParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumParameter.cs)より引用
 
 ```cs
 [Display(Name = "サイズ", Description = "大きさ")]
@@ -56,7 +56,7 @@ protected override IEnumerable<IAnimatable> GetAnimatables() => [Size];
 
 描画処理は `Update` に集約されています。
 
-[SampleAudioSpectrumSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumSource.cs`)より引用
+[SampleAudioSpectrumSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSpectrum/SampleAudioSpectrumSource.cs)より引用
 
 ```cs
 public void Update(TimelineItemSourceDescription desc, float[] spectrum)
