@@ -56,6 +56,16 @@ async function main() {
   assert.doesNotMatch(html, /href="javascript:/i, "unsafe URL schemes must be removed")
   assert.doesNotMatch(html, /<img\b/i, "unapproved raw HTML elements must be removed")
 
+  assert.match(html, /markdown-alert-tip/, "mixed-case GitHub alert markers should render as TIP alerts")
+  assert.match(html, /<input\\b/, "GFM task list checkboxes should be preserved")
+  assert.match(html, /type="checkbox"/, "task list checkbox type should be preserved")
+  assert.match(html, /checked/, "checked task list state should be preserved")
+  assert.match(html, /disabled/, "task list checkbox disabled state should be preserved")
+
+  const authorMetadata = await resolveDocContributors(__filename, { author: "sample-author" })
+  assert.equal(authorMetadata?.authors[0]?.name, "sample-author", "singular author metadata should be displayed")
+  assert.equal(authorMetadata?.authors[0]?.github, "sample-author", "GitHub author handles should be linked")
+
   console.log("Stored-XSS rendering regression checks passed.")
 }
 
