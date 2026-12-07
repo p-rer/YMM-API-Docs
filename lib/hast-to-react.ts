@@ -230,6 +230,7 @@ function toReactProperties(
     }
 
     if (name === "style") {
+      if (!["span", "code", "pre", "div", "svg", "path"].includes(tagName)) continue
       const style = parseStyle(rawValue, tagName)
       if (style) result.style = style
       continue
