@@ -6,7 +6,7 @@
 
 ### 1. IVideoFileSourcePluginを実装する
 
-[SampleVideoSourcePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/VideoSource/SampleVideoSourcePlugin.cs`)より引用
+[SampleVideoSourcePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/VideoSource/SampleVideoSourcePlugin.cs)より引用
 
 ```cs
 public class SampleVideoSourcePlugin : IVideoFileSourcePlugin
@@ -29,7 +29,7 @@ public class SampleVideoSourcePlugin : IVideoFileSourcePlugin
 
 動画ソースは再生時間、描画出力、時間に応じた更新、EXO出力用のフレーム番号を提供します。
 
-[SampleVideoSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/VideoSource/SampleVideoSource.cs`)より引用
+[SampleVideoSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/VideoSource/SampleVideoSource.cs)より引用
 
 ```cs
 public TimeSpan Duration => TimeSpan.FromSeconds(1);
