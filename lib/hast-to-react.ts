@@ -116,7 +116,7 @@ function filterClassNames(value: unknown): string | undefined {
     .filter((item): item is string => typeof item === "string")
     .filter((name) =>
       SAFE_CLASS_NAMES.has(name) ||
-      /^(?:katex(?:-[a-z0-9_-]+)?|mord|mop|mbin|mrel|mopen|mclose|mpunct|minner|mspace|mtight|mfrac|frac-line|sqrt|root|strut|vlist(?:-t\\d*)?(?:-r|-s)?|pstrut|sizing|reset-size\\d*|size\\d+|fontsize-\\d+|delimsizing|delim-size\\d+|nulldelimiter|text|math[a-z]+|ams[a-z]+|accent(?:-body)?|overlay|svg-align|enclosing|cancel|stretchy|arraycolsep|cd-arrow|tag|eqn-num|base|hide-tail|op-(?:symbol|limits|nolimits)|large-op|small-op|col-align-[clr])$/.test(name) ||
+      /^(?:katex(?:-[a-z0-9_-]+)?|mord|mop|mbin|mrel|mopen|mclose|mpunct|minner|mspace|mtight|mfrac|frac-line|sqrt|root|strut|vlist(?:-t\d*)?(?:-r|-s)?|pstrut|sizing|reset-size\d*|size\d+|fontsize-\d+|delimsizing|delim-size\d+|nulldelimiter|text|math[a-z]+|ams[a-z]+|accent(?:-body)?|overlay|svg-align|enclosing|cancel|stretchy|arraycolsep|cd-arrow|tag|eqn-num|base|hide-tail|op-(?:symbol|limits|nolimits)|large-op|small-op|col-align-[clr])$/.test(name) ||
       /^octicon-[a-z-]+$/.test(name) ||
       /^language-[a-z\d_+-]+$/i.test(name) ||
       /^fontsize-\d+$/.test(name) ||
