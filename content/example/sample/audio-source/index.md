@@ -1,31 +1,89 @@
 # 音声読み込み
 
-音声読み込みサンプルは、実ファイルのデコードではなく、ファイル名を識別子として合成した音声データを返します。独自の音声ファイル形式や音源をYMM4へ接続する際の基本構造を確認できます。
+## IAudioFileSourcePluginを使用した音声ソース
 
-## YMM4上での動作
+このサンプルは、ファイル名を判定して独自の音声ソースをYMM4へ渡す構成を示します。音声ファイルのデコード処理ではなく、プログラムで音声サンプルを生成する例です。
 
-ファイル名が `1khz.txt` の場合に、1秒間・44 kHz・2チャンネルの音声ソースを生成します。ファイルの内容を解析するのではなく、ファイル名が一致するかどうかでこのサンプルが処理対象と判断します。
+### 1. IAudioFileSourcePluginを実装する
 
-なお、上流READMEでは1 kHz正弦波と説明されていますが、現行の `Read` 実装は位相の正弦値にさらに `MathF.Sin` を適用しています。そのため、コードが実際に生成する波形は純粋な1 kHz正弦波とは異なります。
+YMM4から渡されたファイルパスを判定し、対応する音声ソースを返します。
 
-## クラス構成
+[SampleAudioSourcePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSourcePlugin.cs`)より引用
 
-| クラス | 役割 |
-| --- | --- |
-| `SampleAudioSourcePlugin` | `IAudioFileSourcePlugin` を実装し、対象ファイルに対応する音声ソースを生成します。 |
-| `SampleAudioSource` | `IAudioFileSource` を実装し、音声データの読み出し・シークを提供します。 |
+```cs
+public class SampleAudioSourcePlugin : IAudioFileSourcePlugin
+{
+    public string Name => "サンプル音声読み込みプラグイン";
 
-## 処理の流れ
+    public IAudioFileSource? CreateAudioFileSource(string filePath, int audioTrackIndex)
+    {
+        if (Path.GetFileName(filePath) is "1khz.txt")
+            return new SampleAudioSource();
+        return null;
+    }
+}
+```
 
-1. YMM4から `CreateAudioFileSource` が呼び出され、ファイルパスと音声トラック番号を受け取ります。
-2. ファイル名が `1khz.txt` であれば `SampleAudioSource` を返し、それ以外は `null` を返します。
-3. `Read` は要求されたサンプル数だけ波形を計算し、左右チャンネルへ同じ値を書き込みます。バッファーは左右チャンネルの値を交互に格納する形式です。
-4. `Seek` は指定時刻をサンプル位置へ変換し、次回の読み出し位置を変更します。
+- `Name` はプラグイン名です。
+- `CreateAudioFileSource` はYMM4からファイルパスと音声トラック番号を受け取ります。
+- この実装はファイル名が `1khz.txt` の場合だけ `SampleAudioSource` を返します。それ以外は `null` を返し、このプラグインが処理しないことを示します。
+- `audioTrackIndex` は受け取りますが、このサンプルでは使用していません。
 
-この例では、音声ソースが `Duration`、`Hz`、`Read`、`Seek` を通じて、YMM4の再生側へ音声ストリームを提供する関係が分かります。
+### 2. IAudioFileSourceを実装する
 
-## 関連コード
+音声の長さ、サンプリングレート、読み出し、シークを実装します。
 
-- [SampleAudioSourcePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSourcePlugin.cs)
-- [SampleAudioSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs)
-- [上流README](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/README.md)
+[SampleAudioSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs`)より引用
+
+```cs
+const int seconds = 1;
+const int hz = 44000;
+const int sampleCount = seconds * hz;
+
+public TimeSpan Duration => TimeSpan.FromSeconds(1);
+public int Hz => 44000;
+
+public int Read(float[] destBuffer, int offset, int count)
+{
+    var maxCount = (int)Math.Max(0, (sampleCount - position) * 2);
+    count = Math.Min(count, maxCount);
+
+    for (int i = 0; i < count; i += 2)
+    {
+        var t = MathF.Sin(MathF.PI * 2 * (position + i) / Hz * 1000);
+        destBuffer[offset + i] = MathF.Sin(t);
+        destBuffer[offset + i + 1] = MathF.Sin(t);
+    }
+    position += count / 2;
+    return count;
+}
+```
+
+- `Duration` と `Hz` は、音声ソースの再生時間とサンプリングレートをYMM4へ伝えます。
+- `Read` の `count` は出力バッファーへ書き込むfloat値の数です。この実装はステレオを想定し、左右チャンネルを交互に書き込むため、ループのインデックスを2ずつ進めています。
+- `maxCount` は残りフレーム数を2チャンネル分のfloat数へ換算し、要求数を音声の終端で切り詰めます。
+- `position` はステレオ1フレーム単位で進めるため、書き込んだ要素数を2で割って更新しています。
+
+なお、サンプルのREADMEは1 kHz正弦波と説明していますが、現行コードでは位相計算に使う `i` がステレオ配列上の要素位置であり、フレーム位置への換算がありません。また、その位相にさらに `MathF.Sin` を適用しています。そのため、実際の出力はREADMEの説明どおりの純粋な1 kHz正弦波ではありません。
+
+### 3. シークと終了処理
+
+[SampleAudioSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs`)より引用
+
+```cs
+public void Seek(TimeSpan time)
+{
+    position = (long)(Hz * time.TotalSeconds);
+}
+
+public void Dispose()
+{
+    GC.SuppressFinalize(this);
+}
+```
+
+`Seek` は指定時刻をサンプル位置へ換算し、次回の `Read` の開始位置を変更します。このサンプルは音声データを内部に保持せず、その都度計算するため、破棄対象となる音声バッファーなどはありません。
+
+### 処理全体の関係
+
+`SampleAudioSourcePlugin` がファイルとソースの対応付けを行い、`SampleAudioSource` が音声ストリームを提供します。実際のコーデックで音声を読み込むプラグインでは、後者の `Read` をデコーダーの出力バッファーから読み出す処理に置き換えることになります。
