@@ -38,7 +38,7 @@ public ID2D1Image Output => output;
 public SampleVideoSource(IGraphicsDevicesAndContext devices, int width, int height)
 {
     bitmap = devices.DeviceContext.CreateEmptyBitmap(width, height);
-    transformEffect = new AffineTransform2D(devices.DeviceContext);
+    transformEffect = new Vortice.Direct2D1.Effects.AffineTransform2D(devices.DeviceContext);
     transformEffect.SetInput(0, bitmap, true);
     transformEffect.TransformMatrix =
         Matrix3x2.CreateTranslation(-bitmap.Size.Width / 2, -bitmap.Size.Height / 2);
