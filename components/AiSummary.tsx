@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { markdownToReact } from "@/lib/markdown-to-react"
 
 interface AiSummaryProps {
   articleId: string
@@ -15,6 +16,11 @@ export function AiSummary({ articleId, className }: AiSummaryProps) {
   const [status, setStatus] = useState<Status>("idle")
   const [summary, setSummary] = useState("")
   const [error, setError] = useState("")
+
+  const renderedSummary = useMemo(
+    () => (summary ? markdownToReact(summary) : null),
+    [summary],
+  )
 
   async function handleGenerate() {
     setStatus("loading")
@@ -82,8 +88,8 @@ export function AiSummary({ articleId, className }: AiSummaryProps) {
           )}
 
           {status === "done" && (
-            <div className="prose prose-sm max-w-none dark:prose-invert whitespace-pre-wrap leading-relaxed text-foreground">
-              {summary}
+            <div className="prose prose-sm max-w-none dark:prose-invert leading-relaxed text-foreground">
+              {renderedSummary}
             </div>
           )}
 
