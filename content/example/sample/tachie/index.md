@@ -36,7 +36,7 @@ public class SampleTachiePlugin : ITachiePlugin
 
 ### 2. 設定を用途別のパラメータークラスに分ける
 
-キャラクターには画像フォルダー、立ち絵アイテムには通常画像、表情アイテムには表情画像を設定します。
+キャラクターパラメーターには画像フォルダー、立ち絵アイテムパラメーターには通常画像、表情パラメーターには表情画像を設定する定義です。ただし、現行の `SampleTachieSource.Update` は `characterParameter` を参照しておらず、フォルダー設定から画像パスを組み立てる処理は含まれていません。実際の表示画像は、立ち絵アイテムまたは表情アイテムに指定されたファイルから選択されます。
 
 [SampleTachieCharacterParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieCharacterParameter.cs)より引用
 
