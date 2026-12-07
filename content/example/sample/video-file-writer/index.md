@@ -8,7 +8,7 @@
 
 出力方式、拡張子、Writer生成処理を定義します。
 
-[SampleVideoFileWriterPlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriterPlugin.cs`)より引用
+[SampleVideoFileWriterPlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriterPlugin.cs)より引用
 
 ```cs
 public class SampleVideoFileWriterPlugin : IVideoFileWriterPlugin
@@ -40,7 +40,7 @@ public class SampleVideoFileWriterPlugin : IVideoFileWriterPlugin
 
 YMM4から渡される映像・音声データを受け取るメソッドを定義します。
 
-[SampleVideoFileWriter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriter.cs`)より引用
+[SampleVideoFileWriter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriter.cs)より引用
 
 ```cs
 internal class SampleVideoFileWriter : IVideoFileWriter
