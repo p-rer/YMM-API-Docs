@@ -8,7 +8,7 @@
 
 プラグインの登録と、各編集領域に対応するパラメータークラスおよび描画ソースの生成を定義します。
 
-[SampleTachiePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachiePlugin.cs`)より引用
+[SampleTachiePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachiePlugin.cs)より引用
 
 ```cs
 public class SampleTachiePlugin : ITachiePlugin
@@ -38,7 +38,7 @@ public class SampleTachiePlugin : ITachiePlugin
 
 キャラクターには画像フォルダー、立ち絵アイテムには通常画像、表情アイテムには表情画像を設定します。
 
-[SampleTachieCharacterParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieCharacterParameter.cs`)より引用
+[SampleTachieCharacterParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieCharacterParameter.cs)より引用
 
 ```cs
 [Display(Name = "フォルダ", Description = "立ち絵画像を保存しているフォルダ")]
@@ -46,11 +46,11 @@ public class SampleTachiePlugin : ITachiePlugin
 public string? Directory { get => directory; set => Set(ref directory, value); }
 ```
 
-[SampleTachieItemParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieItemParameter.cs`)および[SampleTachieFaceParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieFaceParameter.cs`)では、同様に `FileSelectorForTachieParameter` を使って画像ファイルを指定します。設定の役割を分けることで、キャラクター共通の情報と、タイムライン上の個々のアイテム・表情に固有の情報を別々に管理できます。
+[SampleTachieItemParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieItemParameter.cs)および[SampleTachieFaceParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieFaceParameter.cs)では、同様に `FileSelectorForTachieParameter` を使って画像ファイルを指定します。設定の役割を分けることで、キャラクター共通の情報と、タイムライン上の個々のアイテム・表情に固有の情報を別々に管理できます。
 
 ### 3. ITachieSourceで表示画像を選択する
 
-[SampleTachieSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieSource.cs`)より引用
+[SampleTachieSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieSource.cs)より引用
 
 ```cs
 var ip = itemParameter as SampleTachieItemParameter;
@@ -77,7 +77,7 @@ if (isFirst || this.file != file)
 
 `SampleMultiImageTachieSource` は、指定画像に加えて `ファイル名_1`、`ファイル名_2` のような連番画像を読み込みます。
 
-[SampleMultiImageTachieSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleMultiImageTachieSource.cs`)より引用
+[SampleMultiImageTachieSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleMultiImageTachieSource.cs)より引用
 
 ```cs
 for (int i = 0; ; i++)
