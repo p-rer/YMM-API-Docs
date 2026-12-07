@@ -6,7 +6,7 @@
 
 ### 1. ITransitionPluginを実装する
 
-[SampleTransitionPlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionPlugin.cs`)より引用
+[SampleTransitionPlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionPlugin.cs)より引用
 
 ```cs
 public class SampleTransitionPlugin : ITransitionPlugin
@@ -26,7 +26,7 @@ public class SampleTransitionPlugin : ITransitionPlugin
 
 切り替えに使うイージング関数と加減速モードを編集項目として定義します。
 
-[SampleTransitionParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionParameter.cs`)より引用
+[SampleTransitionParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionParameter.cs)より引用
 
 ```cs
 [Display(Name = "緩急", Description = "緩急")]
@@ -52,7 +52,7 @@ public override ITransitionSource CreateTransition(
 
 ### 3. ITransitionSourceで進行率と画像位置を計算する
 
-[SampleTransitionSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionSource.cs`)より引用
+[SampleTransitionSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Transition/SampleTransitionSource.cs)より引用
 
 ```cs
 var frame = desc.ItemPosition.Frame;
