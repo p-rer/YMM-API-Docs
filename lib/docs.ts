@@ -17,6 +17,7 @@ import GithubSlugger from 'github-slugger'
 import { Plugin } from 'unified';
 import { Link } from 'mdast';
 import remarkWrapHeadings from "./remarkWrapHeadings"
+import remarkNormalizeGithubAlerts from "./remarkNormalizeGithubAlerts"
 import remarkRemoveFirstH1 from "./remarkRemoveFirstH1"
 import remarkSafeHtml from "./remarkSafeHtml"
 import { hastToReact } from "./hast-to-react"
@@ -199,6 +200,7 @@ async function getDocBySlugUncached(slug: string, isHome = false) {
         .use(remarkResolveContentImages(fullPath))
         .use(remarkMath)
         .use(remarkGfm)
+        .use(remarkNormalizeGithubAlerts)
         .use(remarkGithubAlerts)
         .use(remarkEnsureFootnoteSeparator)
         .use(remarkWrapHeadings)
