@@ -131,7 +131,15 @@ function parseStyle(value: unknown, tagName: string): Record<string, string> | u
   const entries: [string, string][] = []
 
   if (typeof value === "string") {
-    for (const declaration of value.split(";")) {
+    // The alert plugin embeds an SVG data URI whose MIME metadata contains a
+    // semicolon. Extract this one trusted declaration before splitting CSS.
+    const alertIcon = value.match(/--oct-icon\\s*:\\s*(url\\("data:image\\/svg\\+xml;utf8,[^"()<>]*"\\))/i)
+    if (alertIcon) {
+      entries.push(["--oct-icon", alertIcon[1]])
+    }
+
+    const remaining = alertIcon ? value.replace(alertIcon[0], "") : value
+    for (const declaration of remaining.split(";")) {
       const separator = declaration.indexOf(":")
       if (separator <= 0) continue
       entries.push([
