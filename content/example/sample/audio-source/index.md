@@ -8,7 +8,7 @@
 
 YMM4から渡されたファイルパスを判定し、対応する音声ソースを返します。
 
-[SampleAudioSourcePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSourcePlugin.cs`)より引用
+[SampleAudioSourcePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSourcePlugin.cs)より引用
 
 ```cs
 public class SampleAudioSourcePlugin : IAudioFileSourcePlugin
@@ -33,7 +33,7 @@ public class SampleAudioSourcePlugin : IAudioFileSourcePlugin
 
 音声の長さ、サンプリングレート、読み出し、シークを実装します。
 
-[SampleAudioSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs`)より引用
+[SampleAudioSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs)より引用
 
 ```cs
 const int seconds = 1;
@@ -68,7 +68,7 @@ public int Read(float[] destBuffer, int offset, int count)
 
 ### 3. シークと終了処理
 
-[SampleAudioSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs`)より引用
+[SampleAudioSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioSource/SampleAudioSource.cs)より引用
 
 ```cs
 public void Seek(TimeSpan time)
