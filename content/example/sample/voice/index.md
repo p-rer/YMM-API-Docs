@@ -1,32 +1,143 @@
 # 音声合成
 
-音声合成サンプルは、WindowsのSpeech API（SAPI 5）を利用する音声合成プラグインです。YMM4に話者一覧を提示する部分、話者ごとの設定を保持する部分、実際に音声を生成する部分に分かれています。
+## SAPI 5を使用したIVoicePlugin
 
-## クラス構成
+このサンプルは、WindowsのSpeech API（SAPI 5）から利用可能な話者を取得し、YMM4の音声合成インターフェースへ接続します。話者一覧の管理、話者ごとの設定、音声ファイルの生成を順に確認します。
 
-| クラス | 役割 |
-| --- | --- |
-| `SAPI5VoicePlugin` | `IVoicePlugin` を実装し、利用可能な話者一覧とその更新処理を提供します。 |
-| `SAPI5VoiceParameter` | `VoiceParameterBase` を継承し、話速などの話者設定を保持します。 |
-| `SAPI5VoiceSpeaker` | `IVoiceSpeaker` を実装し、話者の識別情報・設定生成・音声合成を担います。 |
-| `SAPI5VoiceSettings` | 話者設定や利用可能な話者一覧を管理します。 |
+### 1. IVoicePluginで話者一覧を提供する
 
-## 話者一覧
+[SAPI5VoicePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoicePlugin.cs`)より引用
 
-`SAPI5VoicePlugin.Voices` は設定に保存された話者情報から `SAPI5VoiceSpeaker` を生成します。`CanUpdateVoices` と `IsVoicesCached` は話者一覧の再取得・キャッシュ状態をYMM4へ伝え、`UpdateVoicesAsync` が一覧を更新します。
+```cs
+public class SAPI5VoicePlugin : IVoicePlugin
+{
+    public string Name => "サンプルSAPI5プラグイン";
 
-## 話者とパラメーター
+    public IEnumerable<IVoiceSpeaker> Voices =>
+        SAPI5VoiceSettings.Default.Speakers.Select(x => new SAPI5VoiceSpeaker(x));
 
-各話者は `API` と `ID` の組み合わせで識別されます。`CreateVoiceParameter` は話者に対応する設定クラスを生成し、`MigrateParameter` はプロジェクトに保存された既存パラメーターが現在の話者で利用可能かを判定します。サンプルの `SAPI5VoiceParameter` には話速の設定が定義されています。
+    public bool CanUpdateVoices => true;
+    public bool IsVoicesCached => SAPI5VoiceSettings.Default.IsCached;
 
-## 音声合成
+    public Task UpdateVoicesAsync() =>
+        SAPI5VoiceSettings.Default.UpdateSpeakersAsync();
+}
+```
 
-`SAPI5VoiceSpeaker` が `IVoiceSpeaker` の音声合成処理を実装します。サンプルではSAPI 5の音声合成APIを利用し、話者IDや話速などの設定を反映します。また、同時実行数に制限がある音声合成APIを想定し、静的な `SemaphoreSlim` によって処理の並列数を制御する例も含まれています。
+- `Voices` は利用可能な話者を `IVoiceSpeaker` の列としてYMM4へ返します。
+- `CanUpdateVoices` は話者一覧を更新可能であることを示します。
+- `IsVoicesCached` は一覧がキャッシュ済みかどうかを返します。
+- `UpdateVoicesAsync` は設定クラスへ話者一覧の再取得を委譲します。
 
-## 関連コード
+### 2. SAPI5VoiceSettingsで話者一覧を取得・保存する
 
-- [SAPI5VoicePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoicePlugin.cs)
-- [SAPI5VoiceParameter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceParameter.cs)
-- [SAPI5VoiceSpeaker.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceSpeaker.cs)
-- [SAPI5VoiceSettings.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceSettings.cs)
-- [上流README](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/README.md)
+[SAPI5VoiceSettings.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceSettings.cs`)より引用
+
+```cs
+public async Task UpdateSpeakersAsync()
+{
+    IsCached = true;
+    await Task.Run(() =>
+    {
+        var spVoice = new SpVoice();
+        Speakers = spVoice
+            .GetVoices()
+            .Cast<ISpeechObjectToken>()
+            .Select(x => x.GetAttribute("Name"))
+            .ToArray();
+    });
+}
+```
+
+`SpVoice.GetVoices` でSAPI 5に登録された音声トークンを取得し、各トークンの `Name` 属性を話者名として配列へ格納します。設定クラスは `SettingsBase<SAPI5VoiceSettings>` を継承し、取得した話者一覧とキャッシュ状態をYMM4の設定として保持します。
+
+### 3. IVoiceSpeakerで話者を定義する
+
+[SAPI5VoiceSpeaker.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceSpeaker.cs`)より引用
+
+```cs
+public string EngineName => "SAPI5 Sample";
+public string SpeakerName => ID;
+public string API => "SAPI5Sample";
+public string ID { get; }
+
+public IVoiceParameter CreateVoiceParameter()
+{
+    return new SAPI5VoiceParameter();
+}
+
+public IVoiceParameter MigrateParameter(IVoiceParameter currentParameter)
+{
+    if (currentParameter is not SAPI5VoiceParameter)
+        return CreateVoiceParameter();
+    return currentParameter;
+}
+```
+
+- `API` は音声合成エンジンを識別し、`ID` はそのエンジン内の話者を識別します。
+- `CreateVoiceParameter` は話者に対応する設定オブジェクトを生成します。
+- `MigrateParameter` はプロジェクトに保存された既存設定の型を確認し、別形式であれば現在の話者用パラメーターへ置き換えます。
+
+### 4. 話者パラメーターを定義する
+
+[SAPI5VoiceParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Voice/SAPI5VoiceParameter.cs`)より引用
+
+```cs
+[Display(Name = "話速", Description = "テキストの読み上げ速度")]
+[TextBoxSlider("F0", "", -10, 10, Delay = -1)]
+[Range(-10, 10)]
+[DefaultValue(0)]
+public double Speed { get => speed; set => Set(ref speed, value); }
+```
+
+`Speed` は話速を調整する編集項目です。`Delay = -1` はスライダー操作中に連続して音声を再生成せず、操作終了後に反映させるために設定されています。
+
+### 5. CreateVoiceAsyncで音声ファイルを生成する
+
+`SAPI5VoiceSpeaker` はSAPI 5の `SpVoice` を使って音声を生成し、`SpFileStream` へ書き込みます。
+
+```cs
+await semaphore.WaitAsync();
+try
+{
+    await Task.Run(() =>
+    {
+        var spFileStream = new SpFileStream();
+        try
+        {
+            var spVoice = new SpVoice();
+            var voice = spVoice.GetVoices()
+                .Cast<SpObjectToken>()
+                .FirstOrDefault(x => x.GetAttribute("Name") == ID);
+            if (voice is null)
+                return;
+
+            var param = parameter as SAPI5VoiceParameter
+                ?? (SAPI5VoiceParameter)CreateVoiceParameter();
+
+            spFileStream.Open(filePath, SpeechStreamFileMode.SSFMCreateForWrite);
+            spVoice.AudioOutputStream = spFileStream;
+            spVoice.Rate = (int)param.Speed;
+            spVoice.Voice = voice;
+            spVoice.Speak(text);
+        }
+        finally
+        {
+            spFileStream.Close();
+        }
+    });
+}
+finally
+{
+    semaphore.Release();
+}
+```
+
+- `SemaphoreSlim` は同時実行数を1に制限します。サンプルでは複数の話者インスタンス間でも制限を共有するため、staticフィールドとして定義されています。
+- `GetVoices` から `ID` と一致する話者を検索します。
+- `AudioOutputStream` にファイルストリームを設定し、`Rate` と `Voice` を反映したうえで `Speak` を呼び出します。
+- `finally` でストリームを閉じ、さらに外側の `finally` でセマフォを解放します。音声生成中に例外が発生しても、後続処理が待ち続けない構造です。
+
+### 実装上の位置づけ
+
+このサンプルはSAPI 5に登録されたローカル音声を対象とする実装です。独自の音声合成エンジンを接続する場合も、YMM4への接続点は `IVoicePlugin` と `IVoiceSpeaker` であり、話者一覧の取得方法と `CreateVoiceAsync` 内の音声生成処理をエンジンに合わせて置き換える構成になります。
