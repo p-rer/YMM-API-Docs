@@ -8,7 +8,7 @@
 
 画像ファイルの読み込み処理は `CreateBitmap` に実装されています。
 
-[WICImageSourcePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/ImageSource/WICImageSourcePlugin.cs`)より引用
+[WICImageSourcePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/ImageSource/WICImageSourcePlugin.cs)より引用
 
 ```cs
 public class WICImageSourcePlugin : IImageFileSourcePlugin
