@@ -82,13 +82,13 @@ if (isFirst || this.file != file)
 ```cs
 for (int i = 0; ; i++)
 {
-    var dir = Path.GetDirectoryName(file);
+    var dir = System.IO.Path.GetDirectoryName(file);
     if (dir is null)
         break;
 
-    var name = Path.GetFileNameWithoutExtension(file);
-    var ext = Path.GetExtension(file);
-    var path = i is 0 ? file : Path.Combine(dir, $"{name}_{i}{ext}");
+    var name = System.IO.Path.GetFileNameWithoutExtension(file);
+    var ext = System.IO.Path.GetExtension(file);
+    var path = i is 0 ? file : System.IO.Path.Combine(dir, $"{name}_{i}{ext}");
 
     var source = ImageFileSourceFactory.Create(devices, path);
     if (source is null)
