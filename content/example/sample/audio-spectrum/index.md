@@ -69,7 +69,25 @@ public void Update(TimelineItemSourceDescription desc, float[] spectrum)
     var value = (float)spectrum.Average();
     var actualSize = value * size / 100;
 
-    // CommandListを作成し、四角形を描画する
+    if (output != null && this.actualSize == size)
+        return;
+
+    var dc = devices.DeviceContext;
+
+    output?.Dispose();
+    output = dc.CreateCommandList();
+
+    dc.Target = output;
+    dc.BeginDraw();
+    dc.Clear(null);
+
+    dc.FillRectangle(new Rect(-actualSize / 2, -actualSize / 2, actualSize, actualSize), brush);
+
+    dc.EndDraw();
+    dc.Target = null;
+    output.Close();
+
+    this.actualSize = actualSize;
 }
 ```
 
