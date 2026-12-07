@@ -9,6 +9,7 @@ import remarkRehype from "remark-rehype"
 import remarkSafeHtml from "@/lib/remarkSafeHtml"
 import remarkWrapHeadings from "@/lib/remarkWrapHeadings"
 import { hastToReact } from "@/lib/hast-to-react"
+import { resolveDocContributors } from "@/lib/doc-contributors"
 
 async function main() {
   const markdown = [
