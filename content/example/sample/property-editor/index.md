@@ -67,7 +67,7 @@ internal class IncreaseDecreaseButtonAttribute : PropertyEditorAttribute2
 [IncreaseDecreaseButton.xaml.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/PropertyEditor/CustomPropertyEditor/IncreaseDecreaseButton.xaml.cs)より引用
 
 ```cs
-public class IncreaseDecreaseButton : UserControl, IPropertyEditorControl
+public partial class IncreaseDecreaseButton : UserControl, IPropertyEditorControl
 {
     public int Value
     {
