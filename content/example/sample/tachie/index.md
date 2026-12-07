@@ -2,7 +2,7 @@
 
 ## ITachiePluginを使用した立ち絵ソース
 
-このサンプルは、キャラクター・立ち絵アイテム・表情の各設定を分離し、それらを使って画像を切り替える立ち絵プラグインです。標準の単一画像ソースと、連番画像を合成する `ITachieSource2` の実装を確認できます。
+このサンプルは、キャラクター・立ち絵アイテム・表情の各設定を分離し、それらを使って画像を切り替える立ち絵プラグインです。標準の単一画像ソースに加え、同じディレクトリにある別実装として、連番画像を合成する `ITachieSource2` の例も確認できます。
 
 ### 1. ITachiePluginを実装する
 
@@ -101,4 +101,4 @@ for (int i = 0; ; i++)
 
 ### 実装の違い
 
-`SampleTachieSource` は選択された1枚の画像を出力し、`SampleMultiImageTachieSource` は複数画像を読み込んで合成した結果を出力します。どちらも画像の読み込みを `ImageFileSourceFactory` に委譲し、Direct2Dの出力を `ITachieSource` 系のインターフェースでYMM4へ返す構成です。
+`SampleTachieSource` は選択された1枚の画像を出力し、`SampleMultiImageTachieSource` は複数画像を読み込んで合成した結果を出力します。どちらも画像の読み込みを `ImageFileSourceFactory` に委譲し、Direct2Dの出力をYMM4へ返す構成です。ただし、`SampleTachiePlugin.CreateTachieSource` が実際に返しているのは `SampleTachieSource` です。したがって `SampleMultiImageTachieSource` は、プラグインへ接続済みの動作ではなく、別のソース実装例として掲載されています。
