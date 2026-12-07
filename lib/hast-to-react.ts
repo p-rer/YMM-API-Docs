@@ -193,8 +193,7 @@ function parseStyle(value: unknown, tagName: string): Record<string, string> | u
 
 function isSafeUrl(value: string, kind: "href" | "src"): boolean {
   const url = value.trim()
-  if (!url || /^[\u0000-\u0020]*(?:javascript|vbscript|data):/i.test(url)) return false
-
+  if (!url || /[\u0000-\u001f\u007f\\]/.test(url) || /^(?:javascript|vbscript|data):/i.test(url)) return false
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(url)?.[1]?.toLowerCase()
   if (!scheme) return true
   if (kind === "src") return scheme === "http" || scheme === "https"
