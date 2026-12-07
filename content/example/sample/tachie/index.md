@@ -1,31 +1,104 @@
 # 立ち絵
 
-立ち絵サンプルは、画像ファイルを使った立ち絵プラグインの構成を示します。キャラクター単位の設定、タイムライン上の立ち絵アイテムの設定、ボイス・表情アイテム側の設定を分けて扱う点が特徴です。
+## ITachiePluginを使用した立ち絵ソース
 
-## クラス構成
+このサンプルは、キャラクター・立ち絵アイテム・表情の各設定を分離し、それらを使って画像を切り替える立ち絵プラグインです。標準の単一画像ソースと、連番画像を合成する `ITachieSource2` の実装を確認できます。
 
-| クラス | 役割 |
-| --- | --- |
-| `SampleTachiePlugin` | `ITachiePlugin` を実装し、各種パラメーターと立ち絵ソースを生成します。 |
-| `SampleTachieCharacterParameter` | キャラクターに設定する画像フォルダーを保持します。 |
-| `SampleTachieItemParameter` | 立ち絵アイテムに設定する画像ファイルを保持します。 |
-| `SampleTachieFaceParameter` | ボイス・表情アイテムに設定する画像ファイルを保持します。 |
-| `SampleTachieSource` | `ITachieSource` を実装し、選択された画像を描画出力へ接続します。 |
+### 1. ITachiePluginを実装する
 
-## パラメーターの使い分け
+プラグインの登録と、各編集領域に対応するパラメータークラスおよび描画ソースの生成を定義します。
 
-キャラクターパラメーターには画像フォルダー、立ち絵アイテムパラメーターには基本画像、表情パラメーターには表情画像を設定します。表示時には表情パラメーターの画像が指定されていればそちらを優先し、未指定なら立ち絵アイテム側の画像を使用します。
+[SampleTachiePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachiePlugin.cs`)より引用
 
-## 描画処理
+```cs
+public class SampleTachiePlugin : ITachiePlugin
+{
+    public string Name => "サンプル立ち絵プラグイン";
 
-`SampleTachieSource` は、画像ファイルの変更を検出すると `ImageFileSourceFactory` で画像ソースを作成し、Direct2DのAffineTransform2Dへ入力します。画像の中心を原点に合わせた出力を生成し、口パク量などの情報も受け取る立ち絵ソースの更新インターフェースを示しています。
+    public ITachieCharacterParameter CreateCharacterParameter()
+        => new SampleTachieCharacterParameter();
 
-同じディレクトリには `SampleMultiImageTachieSource` もあり、指定画像に加えて `ファイル名_1`、`ファイル名_2` のような連番画像を読み込み、複数画像を扱う別実装を確認できます。
+    public ITachieItemParameter CreateItemParameter()
+        => new SampleTachieItemParameter();
 
-## 関連コード
+    public ITachieFaceParameter CreateFaceParameter()
+        => new SampleTachieFaceParameter();
 
-- [SampleTachiePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachiePlugin.cs)
-- [Character / Item / Face Parameters](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/tree/master/YMM4SamplePlugin/Tachie)
-- [SampleTachieSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieSource.cs)
-- [SampleMultiImageTachieSource.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleMultiImageTachieSource.cs)
-- [上流README](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/README.md)
+    public ITachieSource CreateTachieSource(IGraphicsDevicesAndContext devices)
+        => new SampleTachieSource(devices);
+}
+```
+
+- `CreateCharacterParameter` はキャラクター編集欄の設定を生成します。
+- `CreateItemParameter` はタイムライン上の立ち絵アイテムの設定を生成します。
+- `CreateFaceParameter` はボイス・表情アイテム側の設定を生成します。
+- `CreateTachieSource` は実際の画像出力を担うソースを生成します。
+
+### 2. 設定を用途別のパラメータークラスに分ける
+
+キャラクターには画像フォルダー、立ち絵アイテムには通常画像、表情アイテムには表情画像を設定します。
+
+[SampleTachieCharacterParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieCharacterParameter.cs`)より引用
+
+```cs
+[Display(Name = "フォルダ", Description = "立ち絵画像を保存しているフォルダ")]
+[DirectorySelector]
+public string? Directory { get => directory; set => Set(ref directory, value); }
+```
+
+[SampleTachieItemParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieItemParameter.cs`)および[SampleTachieFaceParameter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieFaceParameter.cs`)では、同様に `FileSelectorForTachieParameter` を使って画像ファイルを指定します。設定の役割を分けることで、キャラクター共通の情報と、タイムライン上の個々のアイテム・表情に固有の情報を別々に管理できます。
+
+### 3. ITachieSourceで表示画像を選択する
+
+[SampleTachieSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleTachieSource.cs`)より引用
+
+```cs
+var ip = itemParameter as SampleTachieItemParameter;
+var fp = faceParameter as SampleTachieFaceParameter;
+
+var file = !string.IsNullOrEmpty(fp?.File) ? fp.File : ip?.File;
+if (isFirst || this.file != file)
+{
+    source?.Dispose();
+    source = !string.IsNullOrEmpty(file)
+        ? ImageFileSourceFactory.Create(devices, file)
+        : null;
+}
+```
+
+- `Update` は立ち絵アイテムと表情アイテムのパラメーターを受け取ります。
+- 表情側のファイルが指定されていれば表情画像を優先し、指定されていなければ立ち絵アイテム側の画像を使います。
+- ファイルが前回から変化したときだけ、古い画像ソースを破棄して新しい `IImageFileSource` を生成します。
+- `ImageFileSourceFactory.Create` を通すことで、画像ファイルの読み込み処理を既存の画像ソース機構へ委譲しています。
+
+生成した画像は `AffineTransform2D` の入力へ設定され、画像の中心が原点になるように平行移動されます。出力画像はエフェクトの `Output` を通してYMM4へ渡されます。
+
+### 4. ITachieSource2で複数画像を扱う
+
+`SampleMultiImageTachieSource` は、指定画像に加えて `ファイル名_1`、`ファイル名_2` のような連番画像を読み込みます。
+
+[SampleMultiImageTachieSource.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Tachie/SampleMultiImageTachieSource.cs`)より引用
+
+```cs
+for (int i = 0; ; i++)
+{
+    var dir = Path.GetDirectoryName(file);
+    if (dir is null)
+        break;
+
+    var name = Path.GetFileNameWithoutExtension(file);
+    var ext = Path.GetExtension(file);
+    var path = i is 0 ? file : Path.Combine(dir, $"{name}_{i}{ext}");
+
+    var source = ImageFileSourceFactory.Create(devices, path);
+    if (source is null)
+        break;
+    sources.Add(source);
+}
+```
+
+読み込んだ画像は `CommandList` に順番に描画されます。サンプルは `DrawImage` の `CompositeMode.SourceOver` を使って通常のアルファ合成を行い、コメントには `BlendImage` による乗算・オーバーレイの例も示されています。
+
+### 実装の違い
+
+`SampleTachieSource` は選択された1枚の画像を出力し、`SampleMultiImageTachieSource` は複数画像を読み込んで合成した結果を出力します。どちらも画像の読み込みを `ImageFileSourceFactory` に委譲し、Direct2Dの出力を `ITachieSource` 系のインターフェースでYMM4へ返す構成です。
