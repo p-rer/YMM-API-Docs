@@ -8,7 +8,7 @@
 
 YMM4からカルチャを受け取り、生成されたリソースクラスへ設定します。
 
-[SampleLocalizePlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleLocalizePlugin.cs`)より引用
+[SampleLocalizePlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleLocalizePlugin.cs)より引用
 
 ```cs
 public class SampleLocalizePlugin : ILocalizePlugin
@@ -30,7 +30,7 @@ public class SampleLocalizePlugin : ILocalizePlugin
 
 通常のプロパティだけでなく、YMM4の編集コントロール属性もリソースを参照できます。
 
-[SampleClass.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleClass.cs`)より引用
+[SampleClass.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/Localization/SampleClass.cs)より引用
 
 ```cs
 [Display(
