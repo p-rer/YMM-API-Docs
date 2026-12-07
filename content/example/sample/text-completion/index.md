@@ -6,7 +6,7 @@
 
 ### 1. ITextCompletionPluginを実装する
 
-[SampleTextCompletionPlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/TextCompletion/SampleTextCompletionPlugin.cs`)より引用
+[SampleTextCompletionPlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/TextCompletion/SampleTextCompletionPlugin.cs)より引用
 
 ```cs
 public class SampleTextCompletionPlugin : ITextCompletionPlugin
