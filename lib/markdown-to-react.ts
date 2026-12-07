@@ -4,7 +4,6 @@ import remarkGfm from "remark-gfm"
 import remarkGithubAlerts from "remark-github-alerts"
 import remarkParse from "remark-parse"
 import remarkRehype from "remark-rehype"
-import remarkNormalizeGithubAlerts from "./remarkNormalizeGithubAlerts"
 import { hastToReact } from "./hast-to-react"
 
 /**
@@ -15,7 +14,6 @@ export function markdownToReact(markdown: string): ReactNode {
   const processor = remark()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkNormalizeGithubAlerts)
     .use(remarkGithubAlerts)
     .use(remarkRehype)
 
