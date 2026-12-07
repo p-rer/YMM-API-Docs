@@ -2,6 +2,9 @@ import assert from "node:assert/strict"
 import { renderToStaticMarkup } from "react-dom/server"
 import { remark } from "remark"
 import remarkParse from "remark-parse"
+import remarkGfm from "remark-gfm"
+import remarkGithubAlerts from "remark-github-alerts"
+import remarkNormalizeGithubAlerts from "@/lib/remarkNormalizeGithubAlerts"
 import remarkRehype from "remark-rehype"
 import remarkSafeHtml from "@/lib/remarkSafeHtml"
 import remarkWrapHeadings from "@/lib/remarkWrapHeadings"
@@ -24,11 +27,19 @@ async function main() {
     "</details>",
     "",
     "<br/>",
+    "",
+    "> [!Tip]",
+    "> Keep this information in mind.",
+    "",
+    "- [x] Completed item",
   ].join("\n")
 
   const processor = remark()
     .use(remarkParse)
     .use(remarkSafeHtml)
+    .use(remarkGfm)
+    .use(remarkNormalizeGithubAlerts)
+    .use(remarkGithubAlerts)
     .use(remarkWrapHeadings)
     .use(remarkRehype)
 
