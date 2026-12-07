@@ -12,7 +12,7 @@
 
 エフェクトの登録名、編集項目、処理クラスの生成を定義します。
 
-[SampleAudioEffect.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioEffect/SampleAudioEffect.cs`)より引用
+[SampleAudioEffect.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioEffect/SampleAudioEffect.cs)より引用
 
 ```cs
 [AudioEffect("サンプル音声エフェクト", ["サンプル"], [])]
@@ -42,7 +42,7 @@ public class SampleAudioEffect : AudioEffectBase
 
 実際の音声データを加工する処理は `SampleAudioEffectProcessor` が担います。
 
-[SampleAudioEffectProcessor.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioEffect/SampleAudioEffectProcessor.cs`)より引用
+[SampleAudioEffectProcessor.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/AudioEffect/SampleAudioEffectProcessor.cs)より引用
 
 ```cs
 public override int Hz => Input?.Hz ?? 0;
