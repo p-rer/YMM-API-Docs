@@ -1,26 +1,72 @@
 # 動画出力
 
-動画出力サンプルは、YMM4から映像・音声データを受け取り、独自の出力先へ書き込むプラグインの骨格を示します。サンプルの書き込みメソッド自体は空実装であり、実際の動画エンコードやファイル生成を行う完成した出力器ではありません。
+## IVideoFileWriterPluginを使用した出力先の追加
 
-## クラス構成
+このサンプルは、YMM4の動画出力先を追加するためのインターフェース構成を示します。出力形式の登録と、実際の映像・音声データを受け取るWriterを別クラスに分けています。なお、書き込み処理は空実装であり、動画ファイルを生成するエンコーダーは含まれていません。
 
-| クラス | 役割 |
-| --- | --- |
-| `SampleVideoFileWriterPlugin` | `IVideoFileWriterPlugin` を実装し、出力形式とWriterの生成方法を定義します。 |
-| `SampleVideoFileWriter` | `IVideoFileWriter` を実装し、映像・音声データを受け取るメソッドを提供します。 |
+### 1. IVideoFileWriterPluginを実装する
 
-## プラグイン側の定義
+出力方式、拡張子、Writer生成処理を定義します。
 
-`SampleVideoFileWriterPlugin` は、出力先を単一ファイルとする `OutputPathMode`、拡張子 `.mp4`、および `CreateVideoFileWriter` を定義します。また、出力設定画面とリソースダウンロードに関するメソッドも実装されていますが、このサンプルでは設定画面は空のControl、リソース取得は不要という扱いです。
+[SampleVideoFileWriterPlugin.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriterPlugin.cs`)より引用
 
-## 書き込み側の定義
+```cs
+public class SampleVideoFileWriterPlugin : IVideoFileWriterPlugin
+{
+    public string Name => "サンプル動画出力プラグイン";
 
-`SampleVideoFileWriter` は、対応ストリームとして音声と映像を宣言し、`WriteAudio` と `WriteVideo` でデータを受け取ります。両メソッドは空のため、ここにエンコーダーやコンテナへの書き込み処理を実装することが想定されています。
+    public VideoFileWriterOutputPath OutputPathMode => VideoFileWriterOutputPath.File;
 
-このサンプルで確認できる中心点は、出力プラグインの登録・出力条件の提示と、実際のデータ書き込みを担うWriterの分離です。
+    public IVideoFileWriter CreateVideoFileWriter(string path, VideoInfo videoInfo)
+    {
+        return new SampleVideoFileWriter();
+    }
 
-## 関連コード
+    public string GetFileExtention()
+    {
+        return ".mp4";
+    }
+}
+```
 
-- [SampleVideoFileWriterPlugin.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriterPlugin.cs)
-- [SampleVideoFileWriter.cs](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriter.cs)
-- [上流README](https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/README.md)
+- `Name` は出力形式の表示名です。
+- `OutputPathMode` は出力先をファイルとして扱うことを示します。
+- `CreateVideoFileWriter` は出力パスと映像情報を受け取り、実際にデータを書き込む `IVideoFileWriter` を生成します。
+- `GetFileExtention` は出力ファイルの拡張子を返します。この例では `.mp4` です。
+
+同クラスには `GetVideoConfigView`、`NeedDownloadResources`、`DownloadResources` もあります。サンプルでは設定画面を空のControlとし、追加リソースのダウンロードも不要としているため、これらは最小限の実装です。
+
+### 2. IVideoFileWriterを実装する
+
+YMM4から渡される映像・音声データを受け取るメソッドを定義します。
+
+[SampleVideoFileWriter.cs](`https://github.com/manju-summoner/YukkuriMovieMaker4PluginSamples/blob/master/YMM4SamplePlugin/FileWriter/SampleVideoFileWriter.cs`)より引用
+
+```cs
+internal class SampleVideoFileWriter : IVideoFileWriter
+{
+    public VideoFileWriterSupportedStreams SupportedStreams =>
+        VideoFileWriterSupportedStreams.Audio | VideoFileWriterSupportedStreams.Video;
+
+    public void WriteAudio(float[] samples)
+    {
+    }
+
+    public void WriteVideo(byte[] frame)
+    {
+    }
+
+    public void Dispose()
+    {
+    }
+}
+```
+
+- `SupportedStreams` は音声と映像の両方を受け取ることを宣言します。
+- `WriteAudio` は音声サンプル列、`WriteVideo` は映像フレームのバイト列を受け取ります。
+- 実際の出力器では、受け取ったデータをエンコーダーへ渡し、コンテナへ多重化してファイルへ書き込みます。
+- `Dispose` はエンコーダーやファイルストリームなど、Writerが所有するリソースを解放する位置になります。
+
+### 実装上の役割分担
+
+`IVideoFileWriterPlugin` はYMM4の出力形式一覧に何を提示するかを定義し、`IVideoFileWriter` は選択後に呼び出されるデータ受け取り口を実装します。このサンプルはインターフェースの接続点を示すものであり、MP4コンテナや映像コーデックの実装例ではありません。
