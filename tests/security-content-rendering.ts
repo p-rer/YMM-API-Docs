@@ -4,7 +4,6 @@ import { remark } from "remark"
 import remarkParse from "remark-parse"
 import remarkGfm from "remark-gfm"
 import remarkGithubAlerts from "remark-github-alerts"
-import remarkNormalizeGithubAlerts from "@/lib/remarkNormalizeGithubAlerts"
 import remarkRehype from "remark-rehype"
 import remarkSafeHtml from "@/lib/remarkSafeHtml"
 import remarkWrapHeadings from "@/lib/remarkWrapHeadings"
@@ -37,7 +36,6 @@ async function main() {
     .use(remarkParse)
     .use(remarkSafeHtml)
     .use(remarkGfm)
-    .use(remarkNormalizeGithubAlerts)
     .use(remarkGithubAlerts)
     .use(remarkWrapHeadings)
     .use(remarkRehype)
