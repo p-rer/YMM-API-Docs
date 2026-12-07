@@ -317,3 +317,24 @@
     color: #ef4444;
   }
 }
+
+
+@layer base {
+  /* GitHub-style Markdown alert icons are supplied by the trusted remark plugin. */
+  .markdown-alert-title .octicon {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    flex: none;
+    background-color: currentColor;
+    mask-image: var(--oct-icon);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    -webkit-mask-image: var(--oct-icon);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+  }
+}
