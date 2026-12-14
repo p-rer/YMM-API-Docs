@@ -394,7 +394,6 @@ internal class SampleShapeSource : IShapeSource
             dc.Target = commandList;
             dc.BeginDraw();
             dc.Clear(null);
-
             dc.FillRectangle(
                 new(
                     (float)-currentSize / 2,
