@@ -211,7 +211,7 @@ dc.Target = null;
 commandList.Close();
 ```
 
-ここで重要なのは、描画後に `Target` を `null` に戻すことです。
+ここで重要なのは、描画後に `Target` を処理前の状態へ戻すことです。共有DeviceContextでは、元のTargetが必ずしも `null` とは限りません。Vorticeで取得したTargetラッパーはCOM参照を持つため、例のように使用後に `Dispose` します。
 
 `DeviceContext.Target` はDeviceContext側の状態です。戻し忘れると、その後の描画処理に影響する可能性があります。
 
@@ -267,7 +267,7 @@ Direct2Dリソースは、次のように配置すると管理しやすくなり
 
 | リソース | 作成場所 | 破棄場所 |
 |:--|:--|:--|
-| `ID2D1Factory` | YMM4側、または初期化時 | アプリ終了時 |
+| `ID2D1Factory`（生成基盤） | YMM4側、または初期化時 | アプリ終了時 |
 | `Geometry` | 形状が決まった時 | 作り直す前、または `Dispose` |
 | `Brush` | コンストラクタ | `Dispose` |
 | `Effect` | コンストラクタ | `Dispose` |
