@@ -1,4 +1,4 @@
-# 4. DeviceContextとは何か
+# 2. DeviceContextとは何か
 
 ## DeviceContextの役割
 
