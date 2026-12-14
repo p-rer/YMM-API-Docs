@@ -2,7 +2,7 @@
 
 ## CommandListとは
 
-ID2D1CommandList は、Direct2Dの描画命令を記録しておくための画像リソースです。通常の描画先Bitmapのように画素そのものを直接保持するのではなく、描画命令を記録し、後から画像として再利用できるようにします。
+ID2D1CommandList は、Direct2Dの描画命令を記録しておくための画像リソースです。通常の描画先Bitmapのように画素そのものを直接保持するのではなく、描画命令を後から再生できる形で記録します。記録内容は、Bitmap・Effect・Geometryなどのリソースを静的に複製するのではなく、それらへの参照を保持します。一方、Brushは値として記録されます。そのため、CommandListが参照するリソースの寿命も管理する必要があります。
 
 YMM4の図形プラグインでは、描画結果をCommandListに記録し、ID2D1Image として Output から返す構成が使われています。
 
@@ -15,20 +15,28 @@ YMM4の図形プラグインでは、描画結果をCommandListに記録し、ID
 3. BeginDrawを呼ぶ。
 4. 描画命令を発行する。
 5. EndDrawを呼ぶ。
-6. Targetを元に戻す。
+6. Targetを処理前の状態へ復元する。
 7. CommandListをCloseする。
 
 ~~~cs
 var dc = devices.DeviceContext;
 commandList = dc.CreateCommandList();
 
-dc.Target = commandList;
-dc.BeginDraw();
-dc.Clear(null);
-dc.FillRectangle(rect, brush);
-dc.EndDraw();
-
-dc.Target = null;
+// 共有DeviceContextの元のTargetを保存する。
+using var previousTarget = dc.Target;
+try
+{
+    dc.Target = commandList;
+    dc.BeginDraw();
+    dc.Clear(null);
+    dc.FillRectangle(rect, brush);
+    var result = dc.EndDraw();
+}
+finally
+{
+    // 元のTargetへ復元する。
+    dc.Target = previousTarget;
+}
 commandList.Close();
 ~~~
 
@@ -103,4 +111,4 @@ CommandListをOutputとして外部へ渡す場合、Outputの参照を誰が所
 
 ## まとめ
 
-CommandListは描画命令を記録し、画像として再利用するためのリソースです。YMM4の図形プラグインではOutputとして返せますが、描画の開始・終了・Close、キャッシュ条件、Disposeを正しく管理してください。
+CommandListは描画命令と関連リソースへの参照を記録し、画像として再利用するためのリソースです。YMM4の図形プラグインではOutputとして返せますが、描画の開始・終了・Close、キャッシュ条件、Disposeを正しく管理してください。
