@@ -12,16 +12,22 @@ DeviceContextのTransformは、描画する図形や画像に適用する変換�
 
 ~~~cs
 var dc = devices.DeviceContext;
+var previousTransform = dc.Transform;
 
-// 描画内容を右へ移動する
-dc.Transform = Matrix3x2.CreateTranslation(100, 50);
+try
+{
+    // 描画内容を右へ移動する
+    dc.Transform = Matrix3x2.CreateTranslation(100, 50);
 
-dc.BeginDraw();
-dc.DrawImage(image);
-dc.EndDraw();
-
-// 後続処理へ変換を残さない
-dc.Transform = Matrix3x2.Identity;
+    dc.BeginDraw();
+    dc.DrawImage(image);
+    dc.EndDraw();
+}
+finally
+{
+    // 共有DeviceContextの変更前の状態へ戻す。
+    dc.Transform = previousTransform;
+}
 ~~~
 
 この例では、描画内容がX方向へ100、Y方向へ50移動します。実際に使用する行列型や名前空間は、プロジェクトで参照しているVortice.Mathematicsのバージョンに合わせてください。
