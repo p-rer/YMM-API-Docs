@@ -2,12 +2,12 @@
 
 ## リソースのさす意味
 Direct2Dにおいて、リソースは**描画処理を成立させるために内部状態やネイティブリソース（GPUも含む）を保持するCOMオブジェクト**を意味します。
-COMオブジェクトはここではWindows APIのインスタンスと思っておいてください。[^1]
+COMオブジェクトは、COMインターフェースを通じて操作するオブジェクトです。Direct2Dでは、このCOMの仕組みを使って描画リソースやデバイスなどを公開しています。[^1]
 
 ここで把握しておく点は
 
 - 単にデータを保存している構造体ではないこと
-- すべての型が`IUnknown`の派生であること
+- リソースを表すインターフェースは、`IUnknown`を基底とするCOMインターフェースであること
 - 参照カウントによって寿命管理されていること
 - 内部でネイティブリソースを保持する可能性があること
 - 多くの型が `ID2D1Resource` を継承している
@@ -36,22 +36,22 @@ Direct2Dではこれが発生すると
 という結果になります。
 
 ## リソースの分類
-すべてのDirect2Dリソースは次の2つに分類することができます。
+Direct2Dリソースは、デバイスとの依存関係に基づいて次の2つに分類できます。Factoryなど、リソースを生成する基盤オブジェクトは、この分類とは分けて扱います。
 
 - **Device-independent (デバイス非依存)**
 - **Device-dependent (デバイス依存)**
 
 この2つは明確に区別する必要があるため[^2]、この下ではそれぞれについて分けて例を挙げて解説しています。
 
-### デバイス非依存
+### Factory（リソース生成基盤）
 
-Factoryから直接生成される、GPUリソースを保持しないリソースで、デバイスロストの影響を受けません。ゆえに長期保持が可能です。
-
-#### ID2D1Factory
-
-これはリソースの生成の起点となるオブジェクトで、GPUデバイスを保持しません。したがってデバイスロストとは無関係であり、アプリ終了まで使用することができます。
+FactoryはGeometryなどを生成するためのCOMオブジェクトですが、`ID2D1Resource`を継承するDirect2Dリソースそのものではありません。GPUデバイスとは別の寿命を持つため、通常はデバイスロスト後も引き続き利用できます。
 
 内部的にはテッセレーションエンジンの初期化や設定管理、オブジェクト生成などを行います。
+
+### デバイス非依存リソース
+
+Factoryから生成される、GPUデバイスに依存しないリソースです。デバイスロストの影響を受けないため、通常は長期保持できます。
 
 #### Geometry
 
@@ -61,7 +61,7 @@ Geometryはセグメント列（Line/Bezier/Arc）や塗りつぶし方法の設
 
 ### デバイス依存
 
-GPUリソースを保持する可能性のあるリソースです。Factoryから生成されるDeviceContextと、それから作られるリソースで、デバイスロスト時に無効になります。その際は再生成が必要となります。
+GPUリソースを保持する可能性のあるリソースです。Factoryから生成されたDeviceを通じて作成されるDeviceContextと、それから作られるリソースで、デバイスロスト時に無効になります。その際は再生成が必要となります。
 
 #### DeviceContext
 
@@ -89,7 +89,7 @@ SolidColorBrushやBitmapBrushなどを指しますが、色値やテクスチャ
 
 #### CommandList
 
-描画命令をバイナリ化します。GPU依存なので、デバイスロストで無効となります。
+描画命令を記録します。BitmapやEffectは実リソースへの参照として保持され、Geometryなどの不変オブジェクトやBrushは値として記録されます。ただし、BitmapBrushのBitmapなど、一部の関連リソースは参照として保持されます。デバイスに依存するため、デバイスロスト後は再生成が必要です。
 
 ## ID2D1Resource階層
 
@@ -111,17 +111,17 @@ IUnknown
 
 1. デバイス非依存は長期保持してください。
 2. デバイス依存は再生成が可能な設計としてください。
-3. Factoryは基本的に1つを使用してください。
+3. 複数のFactoryを使う場合は、異なるFactoryから作成したリソースを混在させないでください。同じFactoryを共有すると管理しやすくなります。
 
 ## サンプルコード
 
-このコードはDirect2Dリソースの「デバイス非依存」と「デバイス依存」の違いを実際に確認する最小構成の検証コードです。
+このコードは、デバイス非依存リソースとデバイス依存リソースの違い、および異なるリソースドメイン間での互換性を確認する検証コードです。実際のデバイスロストを発生させるものではありません。
 
 以下のことを検証しています。
 
-1. Geometry はデバイス再生成後も使用できる
-2. 古い Device 上で作成した Brush は新しい Device では使用できない
-3. 新しい Device で Brush を再生成すれば描画は成功する
+1. Geometry は別のデバイスを作成した後も使用できる
+2. Device A上で作成したBrushは、Device Bでは使用できない
+3. Device BでBrushを再生成すれば描画は成功する
 
 ### C++
 <details>
@@ -263,13 +263,13 @@ int main()
     std::cout << "First draw\n";
     Draw(g_oldBrush.Get());
 
-    // Device破棄
+    // Device AのContextなどを解放（oldBrushは保持）
     g_ctx.Reset();
     g_d2dDevice.Reset();
     g_dxgi.Reset();
     g_d3d.Reset();
 
-    std::cout << "Device destroyed\n";
+    std::cout << "Device A context released; oldBrush still retains its resource domain\n";
 
     // Device B
     CreateDevice();
@@ -299,7 +299,7 @@ Geometry created
 Device created and target set
 First draw
 Draw success
-Device destroyed
+Device A context released; oldBrush still retains its resource domain
 Device created and target set
 Second draw with OLD brush
 Draw failed hr=0x88990015
@@ -307,6 +307,8 @@ Third draw with NEW brush
 Draw success
 ```
 </details>
+
+このコードは実際のデバイスロストを発生させるものではありません。Device AのContextなどを解放した後にDevice Bを作成し、Device Aで作成したBrushをDevice BのContextで使用する「リソースドメインの不一致」を確認する例です。`g_oldBrush`がDevice A側のリソースへの参照を保持するため、Device A自体が完全に破棄されたことを示すものでもありません。`0x88990015`は`D2DERR_WRONG_RESOURCE_DOMAIN`です。
 
 ---
 [^1]: 正しい意味はこの[Qiitaの記事](https://qiita.com/mintcandy/items/979a4a2669c8fc1f4f2f)がわかりやすく説明しています。
