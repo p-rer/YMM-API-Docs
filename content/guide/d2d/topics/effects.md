@@ -25,7 +25,6 @@ YMM4の映像エフェクトでは、IVideoEffectProcessor.SetInput() で入力�
 ~~~cs
 public void SetInput(ID2D1Image? input)
 {
-    this.input = input;
     effect?.SetInput(0, input, true);
 }
 ~~~
@@ -36,7 +35,7 @@ input が null になる場合も考慮してください。入力画像がな�
 
 Effect本体と、そのOutputから取得した画像インターフェースは、同じものではありません。VorticeのCOMラッパーでは、Outputとして取得したインターフェースも独立した参照を持つため、取得方法に応じたDisposeが必要です。
 
-また、Effectが入力画像を参照している間に入力側を破棄すると、参照関係や寿命の扱いが複雑になります。終了時は入力を解除し、取得したOutputを解放し、Effect本体を破棄する順序を意識してください。
+SetInput()で入力を設定すると、その画像はEffectグラフの入力として使用されます。Effect側の入力接続と、C#側のCOMラッパーの所有権は分けて考えてください。外部から受け取ったラッパーを、所有権がないままDisposeしてはいけません。Effect側の入力接続を解除する場合はSetInput()にnullを渡し、取得したOutputのラッパーとEffect本体は、それぞれの所有権に従って解放します。
 
 ~~~cs
 public void Dispose()
