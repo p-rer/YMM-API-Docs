@@ -1,4 +1,4 @@
-# 5. 座標系とTransform
+# 3. 座標系とTransform
 
 ## Direct2Dの座標
 
