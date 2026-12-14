@@ -26,12 +26,11 @@ Direct2Dリソースは、種類によって作成する場所を分ける必要
 
 代表的なものは次の通りです。
 
-- Factory
 - Geometry
 - StrokeStyle
 - PathGeometry
 
-これらは、デバイスロストの影響を受けにくいため、毎フレーム作り直す必要はありません。
+これらは、デバイスロストの影響を受けにくいため、毎フレーム作り直す必要はありません。Factory自体はリソースではなく、Geometryなどを生成する基盤オブジェクトです。
 
 たとえば `ID2D1PathGeometry` は、図形の形状そのものを保持しますが、この時点ではGPU上の描画結果ではありません。そのため、形状が変わらない限り保持して使い回すことができます。
 
@@ -202,12 +201,19 @@ geometry = devices.D2D.Factory.CreatePathGeometry();
 ```cs
 var dc = devices.DeviceContext;
 
-dc.Target = commandList;
-dc.BeginDraw();
-dc.Clear(null);
-dc.FillRectangle(rect, whiteBrush);
-dc.EndDraw();
-dc.Target = null;
+using var previousTarget = dc.Target;
+try
+{
+    dc.Target = commandList;
+    dc.BeginDraw();
+    dc.Clear(null);
+    dc.FillRectangle(rect, whiteBrush);
+    dc.EndDraw();
+}
+finally
+{
+    dc.Target = previousTarget;
+}
 commandList.Close();
 ```
 
@@ -224,7 +230,7 @@ commandList.Close();
 3. `BeginDraw()` を呼ぶ。
 4. 描画命令を実行する。
 5. `EndDraw()` を呼ぶ。
-6. `DeviceContext.Target` を `null` に戻す。
+6. `DeviceContext.Target` を処理前の状態へ復元する。
 7. `CommandList.Close()` を呼ぶ。
 
 ### DisposeCollectorを使う場合
@@ -320,7 +326,7 @@ public void Dispose()
 2. 作り直す場合は、古いリソースを先に破棄してください。
 3. `Brush` や `Effect` は、可能な限り使い回してください。
 4. `CommandList` は、描画内容が変わったときだけ作り直してください。
-5. `DeviceContext.Target` は、使用後に必ず `null` に戻してください。
+5. `DeviceContext.Target` は、使用後に必ず処理前の状態へ復元してください。
 6. `CommandList` は、`EndDraw()` 後に必ず `Close()` してください。
 7. `Dispose` でDirect2Dリソースを明示的に破棄してください。
 
@@ -382,9 +388,12 @@ internal class SampleShapeSource : IShapeSource
         var dc = devices.DeviceContext;
         commandList = dc.CreateCommandList();
 
-        dc.Target = commandList;
-        dc.BeginDraw();
-        dc.Clear(null);
+        using var previousTarget = dc.Target;
+        try
+        {
+            dc.Target = commandList;
+            dc.BeginDraw();
+            dc.Clear(null);
 
         dc.FillRectangle(
             new(
@@ -394,8 +403,12 @@ internal class SampleShapeSource : IShapeSource
                 (float)currentSize / 2),
             whiteBrush);
 
-        dc.EndDraw();
-        dc.Target = null;
+            dc.EndDraw();
+        }
+        finally
+        {
+            dc.Target = previousTarget;
+        }
         commandList.Close();
 
         size = currentSize;
