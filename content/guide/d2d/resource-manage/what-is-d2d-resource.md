@@ -89,7 +89,7 @@ SolidColorBrushやBitmapBrushなどを指しますが、色値やテクスチャ
 
 #### CommandList
 
-描画命令を記録します。記録内容は、Bitmap・Effect・Geometryなどのリソースへの参照を含みます。デバイスに依存するため、デバイスロスト後は再生成が必要です。
+描画命令を記録します。BitmapやEffectは実リソースへの参照として保持され、Geometryなどの不変オブジェクトやBrushは値として記録されます。ただし、BitmapBrushのBitmapなど、一部の関連リソースは参照として保持されます。デバイスに依存するため、デバイスロスト後は再生成が必要です。
 
 ## ID2D1Resource階層
 
