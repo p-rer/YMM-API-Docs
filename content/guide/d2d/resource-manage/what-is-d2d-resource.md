@@ -115,7 +115,7 @@ IUnknown
 
 ## サンプルコード
 
-このコードはDirect2Dリソースの「デバイス非依存」と「デバイス依存」の違いを実際に確認する最小構成の検証コードです。
+このコードは、デバイス非依存リソースとデバイス依存リソースの違い、および異なるリソースドメイン間での互換性を確認する検証コードです。実際のデバイスロストを発生させるものではありません。
 
 以下のことを検証しています。
 
@@ -269,7 +269,7 @@ int main()
     g_dxgi.Reset();
     g_d3d.Reset();
 
-    std::cout << "Device destroyed\n";
+    std::cout << "Device A context released; oldBrush still retains its resource domain\n";
 
     // Device B
     CreateDevice();
@@ -299,7 +299,7 @@ Geometry created
 Device created and target set
 First draw
 Draw success
-Device destroyed
+Device A context released; oldBrush still retains its resource domain
 Device created and target set
 Second draw with OLD brush
 Draw failed hr=0x88990015
