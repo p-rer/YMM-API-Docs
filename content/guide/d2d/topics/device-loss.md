@@ -8,11 +8,11 @@ Direct2Dが利用しているグラフィックスデバイスが利用できな
 
 ## 影響を受けるリソース
 
-Direct2Dのリソースは、デバイス非依存とデバイス依存に分けて考えます。
+Direct2Dのリソースは、デバイス非依存とデバイス依存に分けて考えます。Factoryはリソースそのものではなく、リソースを生成する基盤オブジェクトです。
 
 | 分類 | 例 | デバイスロスト後 |
 |:--|:--|:--|
-| デバイス非依存 | Factory、PathGeometry、StrokeStyle | 原則として再利用可能 |
+| デバイス非依存 | PathGeometry、StrokeStyle | 原則として再利用可能 |
 | デバイス依存 | DeviceContext、Brush、Bitmap、Effect、CommandList | 再生成が必要 |
 
 デバイス依存リソースは、古いデバイスに紐づいています。新しいDeviceContextが用意された場合でも、古いBrushやBitmapをそのまま流用できるとは限りません。
